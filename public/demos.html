@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Avocet language examples: value semantics, contracts, collections, parallel computing and Python interoperability.">
+<title>Avocet | Demos &amp; Examples</title>
+<link rel="stylesheet" href="assets/css/demos.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to examples</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">A</span>Avocet</a><nav class="topnav" aria-label="Main navigation"><a href="index.html">Home</a><a href="avocet-spec-compact.html#en">Specification</a><a href="avocet-spec-compact.html#ko" lang="ko">한국어 명세</a><a href="demos.html" aria-current="page">Demos</a><a href="https://github.com/doosik71/avocet" rel="noopener noreferrer">GitHub ↗</a></nav></div></header>
+<div class="layout"><aside class="sidebar"><p class="nav-label">Explore examples</p><nav class="toc" aria-label="Demo navigation"><a href="#hello"><span>01</span>Hello, Avocet</a><a href="#collections"><span>02</span>Transform a collection</a><a href="#contracts"><span>03</span>Contracts &amp; inline tests</a><a href="#values"><span>04</span>Mutable Value Semantics</a><a href="#json"><span>05</span>Typed JSON</a><a href="#parallel"><span>06</span>Data-parallel scale-add</a><a href="#http"><span>07</span>Fetch two URLs concurrently</a><a href="#python"><span>08</span>Python / NumPy interop</a></nav><div class="sidebar-note">Based on Avocet compact specification v0.4.13.<a href="avocet-spec-compact.html#en">Read the language specification →</a></div></aside>
+<main id="main" class="main"><div class="hero"><div class="eyebrow">Avocet / Example gallery</div><h1>Demos &amp; Examples</h1><p>Explore a statically typed, AI-oriented language through concise examples of value semantics, contracts, parallel kernels and native interoperability.</p><div class="hero-tags"><span>8 examples</span><span>Spec v0.4.13</span><span>.avo source files</span></div></div>
+<div class="intro"><span class="intro-icon" aria-hidden="true">ⓘ</span><p><strong>Run on your machine.</strong> Copy or download a source file and use an installed Avocet CLI. The examples below show expected behavior, not live browser execution. Function snippets require a caller; target support and external dependencies vary.</p></div>
+<section class="demo" id="hello" aria-labelledby="title-hello">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">01</span> Language basics</div><h2 id="title-hello">Hello, Avocet</h2></div><span class="badge">Standalone</span></div>
+<p class="description">A minimal native program with inferred local types and string interpolation.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>hello.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-hello">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,pub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20name%20%3D%20%22Avocet%22%0A%20%20%20%20let%20version%20%3D%20%220.4.13%22%0A%20%20%20%20print%28%22Hello%2C%20%7Bname%7D%21%22%29%0A%20%20%20%20print%28%22Spec%20version%3A%20%7Bversion%7D%22%29%0A%7D%0A" download="hello.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-hello"><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> name = <span class="tok-string">&quot;Avocet&quot;</span>
+    <span class="tok-keyword">let</span> version = <span class="tok-string">&quot;0.4.13&quot;</span>
+    print(<span class="tok-string">&quot;Hello, {name}!&quot;</span>)
+    print(<span class="tok-string">&quot;Spec version: {version}&quot;</span>)
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run hello.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>Hello, Avocet!
+Spec version: 0.4.13</code></pre></div></div>
+</section>
+<section class="demo" id="collections" aria-labelledby="title-collections">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">02</span> Collections</div><h2 id="title-collections">Transform a collection</h2></div><span class="badge">Standalone + test</span></div>
+<p class="description">Filter, sort and map a list without writing an explicit loop.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>collections.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-collections">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,pub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20values%20%3D%20%5B5%2C%201%2C%208%2C%203%2C%202%5D%0A%20%20%20%20let%20selected%20%3D%20values.filter%28%7Cx%7C%20x%20%3E%202%29.sorted%28%29%0A%20%20%20%20let%20doubled%20%3D%20selected.map%28%7Cx%7C%20x%20%2A%202%29%0A%20%20%20%20print%28%22%7Bdoubled%5B0%5D%7D%2C%20%7Bdoubled%5B1%5D%7D%2C%20%7Bdoubled%5B2%5D%7D%22%29%0A%7D%0A%0Atest%20%22collection%20pipeline%22%20%7B%0A%20%20%20%20let%20values%20%3D%20%5B5%2C%201%2C%208%2C%203%2C%202%5D%0A%20%20%20%20let%20result%20%3D%20values.filter%28%7Cx%7C%20x%20%3E%202%29.sorted%28%29.map%28%7Cx%7C%20x%20%2A%202%29%0A%20%20%20%20assert%20result%5B0%5D%20%3D%3D%206%0A%20%20%20%20assert%20result%5B1%5D%20%3D%3D%2010%0A%20%20%20%20assert%20result%5B2%5D%20%3D%3D%2016%0A%7D%0A" download="collections.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-collections"><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> values = [<span class="tok-number">5</span>, <span class="tok-number">1</span>, <span class="tok-number">8</span>, <span class="tok-number">3</span>, <span class="tok-number">2</span>]
+    <span class="tok-keyword">let</span> selected = values.filter(|x| x &gt; <span class="tok-number">2</span>).sorted()
+    <span class="tok-keyword">let</span> doubled = selected.map(|x| x * <span class="tok-number">2</span>)
+    print(<span class="tok-string">&quot;{doubled[0]}, {doubled[1]}, {doubled[2]}&quot;</span>)
+}
+
+<span class="tok-keyword">test</span> <span class="tok-string">&quot;collection pipeline&quot;</span> {
+    <span class="tok-keyword">let</span> values = [<span class="tok-number">5</span>, <span class="tok-number">1</span>, <span class="tok-number">8</span>, <span class="tok-number">3</span>, <span class="tok-number">2</span>]
+    <span class="tok-keyword">let</span> <span class="tok-keyword">result</span> = values.filter(|x| x &gt; <span class="tok-number">2</span>).sorted().map(|x| x * <span class="tok-number">2</span>)
+    <span class="tok-keyword">assert</span> <span class="tok-keyword">result</span>[<span class="tok-number">0</span>] == <span class="tok-number">6</span>
+    <span class="tok-keyword">assert</span> <span class="tok-keyword">result</span>[<span class="tok-number">1</span>] == <span class="tok-number">10</span>
+    <span class="tok-keyword">assert</span> <span class="tok-keyword">result</span>[<span class="tok-number">2</span>] == <span class="tok-number">16</span>
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run collections.avo
+avocet test collections.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>6, 10, 16</code></pre></div></div>
+</section>
+<section class="demo" id="contracts" aria-labelledby="title-contracts">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">03</span> Correctness</div><h2 id="title-contracts">Contracts &amp; inline tests</h2></div><span class="badge">Standalone + test</span></div>
+<p class="description">Declare preconditions and postconditions alongside a function. Tests live next to the implementation.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>contracts.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-contracts">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,pub%20fn%20withdraw%28balance%3A%20mut%20i64%2C%20amount%3A%20i64%29%20-%3E%20i64%0A%20%20%20%20requires%20amount%20%3E%200%0A%20%20%20%20requires%20balance%20%3E%3D%20amount%0A%20%20%20%20ensures%20balance%20%3D%3D%20old%28balance%29%20-%20amount%0A%20%20%20%20ensures%20result%20%3D%3D%20balance%0A%7B%0A%20%20%20%20balance%20-%3D%20amount%0A%20%20%20%20return%20balance%0A%7D%0A%0Apub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20mut%20balance%20%3D%201000%0A%20%20%20%20let%20remaining%20%3D%20withdraw%28balance%2C%20400%29%0A%20%20%20%20print%28%22Remaining%3A%20%7Bremaining%7D%22%29%0A%7D%0A%0Atest%20%22withdraw%20updates%20balance%22%20%7B%0A%20%20%20%20let%20mut%20b%20%3D%201000%0A%20%20%20%20assert%20withdraw%28b%2C%20400%29%20%3D%3D%20600%0A%20%20%20%20assert%20b%20%3D%3D%20600%0A%7D%0A" download="contracts.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-contracts"><span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> withdraw(balance: <span class="tok-keyword">mut</span> <span class="tok-type">i64</span>, amount: <span class="tok-type">i64</span>) -&gt; <span class="tok-type">i64</span>
+    <span class="tok-keyword">requires</span> amount &gt; <span class="tok-number">0</span>
+    <span class="tok-keyword">requires</span> balance &gt;= amount
+    <span class="tok-keyword">ensures</span> balance == <span class="tok-keyword">old</span>(balance) - amount
+    <span class="tok-keyword">ensures</span> <span class="tok-keyword">result</span> == balance
+{
+    balance -= amount
+    <span class="tok-keyword">return</span> balance
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> <span class="tok-keyword">mut</span> balance = <span class="tok-number">1000</span>
+    <span class="tok-keyword">let</span> remaining = withdraw(balance, <span class="tok-number">400</span>)
+    print(<span class="tok-string">&quot;Remaining: {remaining}&quot;</span>)
+}
+
+<span class="tok-keyword">test</span> <span class="tok-string">&quot;withdraw updates balance&quot;</span> {
+    <span class="tok-keyword">let</span> <span class="tok-keyword">mut</span> b = <span class="tok-number">1000</span>
+    <span class="tok-keyword">assert</span> withdraw(b, <span class="tok-number">400</span>) == <span class="tok-number">600</span>
+    <span class="tok-keyword">assert</span> b == <span class="tok-number">600</span>
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run contracts.avo
+avocet test contracts.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>Remaining: 600</code></pre></div></div>
+</section>
+<section class="demo" id="values" aria-labelledby="title-values">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">04</span> Memory safety</div><h2 id="title-values">Mutable Value Semantics</h2></div><span class="badge">Standalone + test</span></div>
+<p class="description">A copied binding retains its own value when another binding is updated. Avocet uses copy-on-write for shared values.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>value_semantics.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-values">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,pub%20struct%20Point%20%7B%0A%20%20%20%20pub%20x%3A%20i64%0A%20%20%20%20pub%20y%3A%20i64%0A%7D%0A%0Apub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20mut%20a%20%3D%20Point%20%7B%20x%3A%201%2C%20y%3A%202%20%7D%0A%20%20%20%20let%20b%20%3D%20a%0A%20%20%20%20a.x%20%3D%2010%0A%20%20%20%20print%28%22a.x%20%3D%20%7Ba.x%7D%2C%20b.x%20%3D%20%7Bb.x%7D%22%29%0A%7D%0A%0Atest%20%22independent%20values%22%20%7B%0A%20%20%20%20let%20mut%20a%20%3D%20Point%20%7B%20x%3A%201%2C%20y%3A%202%20%7D%0A%20%20%20%20let%20b%20%3D%20a%0A%20%20%20%20a.x%20%3D%2010%0A%20%20%20%20assert%20a.x%20%3D%3D%2010%0A%20%20%20%20assert%20b.x%20%3D%3D%201%0A%7D%0A" download="value_semantics.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-values"><span class="tok-keyword">pub</span> <span class="tok-keyword">struct</span> Point {
+    <span class="tok-keyword">pub</span> x: <span class="tok-type">i64</span>
+    <span class="tok-keyword">pub</span> y: <span class="tok-type">i64</span>
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> <span class="tok-keyword">mut</span> a = Point { x: <span class="tok-number">1</span>, y: <span class="tok-number">2</span> }
+    <span class="tok-keyword">let</span> b = a
+    a.x = <span class="tok-number">10</span>
+    print(<span class="tok-string">&quot;a.x = {a.x}, b.x = {b.x}&quot;</span>)
+}
+
+<span class="tok-keyword">test</span> <span class="tok-string">&quot;independent values&quot;</span> {
+    <span class="tok-keyword">let</span> <span class="tok-keyword">mut</span> a = Point { x: <span class="tok-number">1</span>, y: <span class="tok-number">2</span> }
+    <span class="tok-keyword">let</span> b = a
+    a.x = <span class="tok-number">10</span>
+    <span class="tok-keyword">assert</span> a.x == <span class="tok-number">10</span>
+    <span class="tok-keyword">assert</span> b.x == <span class="tok-number">1</span>
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run value_semantics.avo
+avocet test value_semantics.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>a.x = 10, b.x = 1</code></pre></div></div>
+</section>
+<section class="demo" id="json" aria-labelledby="title-json">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">05</span> Standard library</div><h2 id="title-json">Typed JSON</h2></div><span class="badge">Standalone · native</span></div>
+<p class="description">Encode a concrete record and decode it with an explicit target type. Handle errors with an exhaustive match.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>typed_json.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-json">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,use%20std.json%0A%0Apub%20struct%20User%20%7B%0A%20%20%20%20pub%20id%3A%20i64%0A%20%20%20%20pub%20name%3A%20str%0A%7D%0A%0Apub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20user%20%3D%20User%20%7B%20id%3A%201%2C%20name%3A%20%22Ada%22%20%7D%0A%20%20%20%20let%20text%20%3D%20json.encode%28user%29%0A%20%20%20%20let%20decoded%20%3D%20json.decode%3CUser%3E%28text%29%0A%20%20%20%20match%20decoded%20%7B%0A%20%20%20%20%20%20%20%20Ok%28value%29%20%3D%3E%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20print%28%22%7Bvalue.id%7D%3A%20%7Bvalue.name%7D%22%29%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20Err%28error%29%20%3D%3E%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20print%28%22JSON%20error%3A%20%7Berror.msg%7D%22%29%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%7D%0A" download="typed_json.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-json"><span class="tok-keyword">use</span> std.json
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">struct</span> User {
+    <span class="tok-keyword">pub</span> id: <span class="tok-type">i64</span>
+    <span class="tok-keyword">pub</span> name: <span class="tok-type">str</span>
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> user = User { id: <span class="tok-number">1</span>, name: <span class="tok-string">&quot;Ada&quot;</span> }
+    <span class="tok-keyword">let</span> text = json.encode(user)
+    <span class="tok-keyword">let</span> decoded = json.decode&lt;User&gt;(text)
+    <span class="tok-keyword">match</span> decoded {
+        <span class="tok-type">Ok</span>(value) =&gt; {
+            print(<span class="tok-string">&quot;{value.id}: {value.name}&quot;</span>)
+        }
+        <span class="tok-type">Err</span>(error) =&gt; {
+            print(<span class="tok-string">&quot;JSON error: {error.msg}&quot;</span>)
+        }
+    }
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run typed_json.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>1: Ada</code></pre></div></div>
+</section>
+<section class="demo" id="parallel" aria-labelledby="title-parallel">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">06</span> Heterogeneous computing</div><h2 id="title-parallel">Data-parallel scale-add</h2></div><span class="badge">Standalone · native</span></div>
+<p class="description">Use a pure scalar kernel with std.par.zip_map. The release pipeline can optimize supported kernels for CPU SIMD and eligible GPU targets.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>scale_add.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-parallel">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,use%20std.par%0A%0Apub%20fn%20scale_add%28a%3A%20%5Bf32%5D%2C%20b%3A%20%5Bf32%5D%2C%20alpha%3A%20f32%29%20-%3E%20%5Bf32%5D%0A%20%20%20%20requires%20a.len%20%3D%3D%20b.len%0A%7B%0A%20%20%20%20return%20par.zip_map%28a%2C%20b%2C%20%7Cx%2C%20y%7C%20alpha%20%2A%20x%20%2B%20y%29%0A%7D%0A%0Apub%20fn%20main%28%29%20%7B%0A%20%20%20%20let%20a%3A%20%5Bf32%5D%20%3D%20%5B1.0%2C%202.0%2C%203.0%5D%0A%20%20%20%20let%20b%3A%20%5Bf32%5D%20%3D%20%5B4.0%2C%205.0%2C%206.0%5D%0A%20%20%20%20let%20out%20%3D%20scale_add%28a%2C%20b%2C%202.0%29%0A%20%20%20%20print%28%22%7Bout%5B0%5D%3A.1%7D%2C%20%7Bout%5B1%5D%3A.1%7D%2C%20%7Bout%5B2%5D%3A.1%7D%22%29%0A%7D%0A" download="scale_add.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-parallel"><span class="tok-keyword">use</span> std.par
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> scale_add(a: [<span class="tok-type">f32</span>], b: [<span class="tok-type">f32</span>], alpha: <span class="tok-type">f32</span>) -&gt; [<span class="tok-type">f32</span>]
+    <span class="tok-keyword">requires</span> a.len == b.len
+{
+    <span class="tok-keyword">return</span> par.zip_map(a, b, |x, y| alpha * x + y)
+}
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> main() {
+    <span class="tok-keyword">let</span> a: [<span class="tok-type">f32</span>] = [<span class="tok-number">1.0</span>, <span class="tok-number">2.0</span>, <span class="tok-number">3.0</span>]
+    <span class="tok-keyword">let</span> b: [<span class="tok-type">f32</span>] = [<span class="tok-number">4.0</span>, <span class="tok-number">5.0</span>, <span class="tok-number">6.0</span>]
+    <span class="tok-keyword">let</span> out = scale_add(a, b, <span class="tok-number">2.0</span>)
+    print(<span class="tok-string">&quot;{out[0]:.1}, {out[1]:.1}, {out[2]:.1}&quot;</span>)
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Run locally</h3><pre><code>avocet run --release scale_add.avo</code></pre></div><div class="output"><h3>Expected output</h3><pre><code>6.0, 9.0, 12.0</code></pre></div></div>
+</section>
+<section class="demo" id="http" aria-labelledby="title-http">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">07</span> Structured concurrency</div><h2 id="title-http">Fetch two URLs concurrently</h2></div><span class="badge">Function snippet · native</span></div>
+<p class="description">A scoped pair of HTTP requests. Errors propagate through Result; scope exit coordinates child cleanup. This is a reusable function, not a standalone program.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>fetch_pair.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-http">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,pub%20async%20fn%20fetch_pair%28u1%3A%20str%2C%20u2%3A%20str%29%20-%3E%20Result%3C%28str%2C%20str%29%2C%20str%3E%20%7B%0A%20%20%20%20return%20await%20task.scope%28%7Cs%7C%20async%20%7B%0A%20%20%20%20%20%20%20%20let%20t1%20%3D%20s.spawn%28%7C%7C%20std.http.get_text%28u1%29%29%0A%20%20%20%20%20%20%20%20let%20t2%20%3D%20s.spawn%28%7C%7C%20std.http.get_text%28u2%29%29%0A%20%20%20%20%20%20%20%20return%20Ok%28%28await%20t1%3F%2C%20await%20t2%3F%29%29%0A%20%20%20%20%7D%29%0A%7D%0A" download="fetch_pair.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-http"><span class="tok-keyword">pub</span> <span class="tok-keyword">async</span> <span class="tok-keyword">fn</span> fetch_pair(u1: <span class="tok-type">str</span>, u2: <span class="tok-type">str</span>) -&gt; <span class="tok-type">Result</span>&lt;(<span class="tok-type">str</span>, <span class="tok-type">str</span>), <span class="tok-type">str</span>&gt; {
+    <span class="tok-keyword">return</span> <span class="tok-keyword">await</span> task.scope(|s| <span class="tok-keyword">async</span> {
+        <span class="tok-keyword">let</span> t1 = s.spawn(|| std.http.get_text(u1))
+        <span class="tok-keyword">let</span> t2 = s.spawn(|| std.http.get_text(u2))
+        <span class="tok-keyword">return</span> <span class="tok-type">Ok</span>((<span class="tok-keyword">await</span> t1?, <span class="tok-keyword">await</span> t2?))
+    })
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Check the function (requires a configured environment)</h3><pre><code>avocet check fetch_pair.avo</code></pre></div><div class="output"><h3>Behavior</h3><pre><code>Returns Ok((body1, body2)) or Err(message).
+Requires a caller in an async context and reachable URLs.</code></pre></div></div>
+</section>
+<section class="demo" id="python" aria-labelledby="title-python">
+<div class="demo-heading"><div><div class="eyebrow"><span class="number">08</span> Foreign function interface</div><h2 id="title-python">Python / NumPy interop</h2></div><span class="badge">Function snippet · native</span></div>
+<p class="description">Pass a numeric list to Python through a read-only buffer and use NumPy statistics. The host must provide CPython and NumPy.</p>
+<div class="code-box"><div class="code-toolbar"><span class="filename"><span class="file-dot"></span>z_score.avo</span><div class="actions"><button type="button" class="copy" data-copy="code-python">Copy code</button><a class="download" href="data:text/plain;charset=utf-8,use%20py%20%22numpy%22%20as%20np%0A%0Apub%20fn%20z_score%28data%3A%20%5Bf32%5D%29%20-%3E%20Result%3C%5Bf32%5D%2C%20PyError%3E%0A%20%20%20%20requires%20data.len%20%3E%200%0A%7B%0A%20%20%20%20let%20arr%20%3D%20py.as_buffer%28data%29%3F%0A%20%20%20%20let%20mean%3A%20f32%20%3D%20np.mean%28arr%29%3F%0A%20%20%20%20let%20sd%3A%20f32%20%3D%20np.std%28arr%29%3F%0A%20%20%20%20if%20sd%20%3D%3D%200.0%20%7B%20return%20Ok%28data%29%20%7D%0A%20%20%20%20return%20Ok%28std.par.map%28data%2C%20%7Cx%7C%20%28x%20-%20mean%29%20%2F%20sd%29%29%0A%7D%0A" download="z_score.avo">Download .avo</a></div></div><pre tabindex="0"><code id="code-python"><span class="tok-keyword">use</span> py <span class="tok-string">&quot;numpy&quot;</span> <span class="tok-keyword">as</span> np
+
+<span class="tok-keyword">pub</span> <span class="tok-keyword">fn</span> z_score(data: [<span class="tok-type">f32</span>]) -&gt; <span class="tok-type">Result</span>&lt;[<span class="tok-type">f32</span>], <span class="tok-type">PyError</span>&gt;
+    <span class="tok-keyword">requires</span> data.len &gt; <span class="tok-number">0</span>
+{
+    <span class="tok-keyword">let</span> arr = py.as_buffer(data)?
+    <span class="tok-keyword">let</span> mean: <span class="tok-type">f32</span> = np.mean(arr)?
+    <span class="tok-keyword">let</span> sd: <span class="tok-type">f32</span> = np.std(arr)?
+    <span class="tok-keyword">if</span> sd == <span class="tok-number">0.0</span> { <span class="tok-keyword">return</span> <span class="tok-type">Ok</span>(data) }
+    <span class="tok-keyword">return</span> <span class="tok-type">Ok</span>(std.par.map(data, |x| (x - mean) / sd))
+}
+</code></pre></div>
+<div class="result-grid"><div class="run"><h3>Check the function (requires a configured environment)</h3><pre><code>avocet check z_score.avo</code></pre></div><div class="output"><h3>Behavior</h3><pre><code>Returns normalized values on success.
+Requires a caller, CPython and NumPy.</code></pre></div></div>
+</section>
+<footer class="footer"><span>Avocet · Language examples · Spec v0.4.13</span><a href="#top">Back to top ↑</a></footer></main></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<script>
+(() => {
+    const status = document.getElementById('status');
+    let timer;
+    function notify(message) {
+        status.textContent = message;
+        clearTimeout(timer);
+        timer = setTimeout(() => { status.textContent = ''; }, 2600);
+    }
+    function fallbackCopy(text) {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.className = 'clipboard-fallback';
+        document.body.appendChild(field);
+        field.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } finally { field.remove(); }
+        if (!ok) throw new Error('Clipboard unavailable');
+    }
+    document.querySelectorAll('[data-copy]').forEach(button => {
+        button.addEventListener('click', async () => {
+            const code = document.getElementById(button.dataset.copy);
+            if (!code) return;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    try { await navigator.clipboard.writeText(code.textContent); }
+                    catch (_) { fallbackCopy(code.textContent); }
+                } else { fallbackCopy(code.textContent); }
+                button.textContent = 'Copied!';
+                notify('Source code copied to clipboard.');
+                setTimeout(() => { button.textContent = 'Copy code'; }, 1500);
+            } catch (_) { notify('Copy unavailable. Select the code or download the .avo file.'); }
+        });
+    });
+})();
+</script>
+</body>
+</html>

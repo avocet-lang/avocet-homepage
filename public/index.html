@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Avocet: Python 의 간결함, Rust 의 메모리 안전성, C 의 실행 속도를 결합한 정적 타입, 네이티브 컴파일 언어">
+    <title>Avocet - 차세대 컴파일러 기반 프로그래밍 언어</title>
+    <link rel="stylesheet" href="assets/css/home.css">
+</head>
+
+<body id="top">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#top" class="logo">
+                <span>Avocet</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">특징</a>
+                <a href="demos.html">예제</a>
+                <a href="#architecture">아키텍처</a>
+                <a href="#rules">원칙</a>
+                <a href="avocet-spec-compact.html#ko">스펙</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="badge-container">
+            <span class="badge">🚀 Native Compile</span>
+            <span class="badge">💎 Zero GC</span>
+            <span class="badge">⚡️ GPU Support</span>
+            <span class="badge">🔒 Memory Safe</span>
+        </div>
+        <h1>
+            Python 의 간결함.<br>
+            <span>Rust 의 메모리 안전성.</span><br>
+            C 의 실행 속도.
+        </h1>
+        <p>
+            Avocet 은 정적 타입, 네이티브 컴파일, GPU 가속을 지원하는 차세대 프로그래밍 언어입니다.<br>
+            명시적 lifetime 과 garbage collector 없이 시스템 프로그래밍의 최강자를 만듭니다.
+        </p>
+        <a href="#features" class="cta-button">더 알아보기</a>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <h2 class="section-title">🌟 주요 특징</h2>
+        <div class="features-grid">
+            <article class="feature-card">
+                <div class="feature-icon">⚡️</div>
+                <h3>네이티브 컴파일</h3>
+                <p>
+                    MLIR 와 LLVM 를 활용하여 최적화된 네이티브 바이너리를 생성합니다.<br>
+                    CPU SIMD, GPU 오프로딩으로 고성능 연산 처리.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>메모리 안전성</h3>
+                <p>
+                    Perceus 참조 카운팅과 Mutable Value Semantics(MVS) 로<br>
+                    메모리 누수와 데이터 레이스 없이 효율적인 메모리 관리.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🦐</div>
+                <h3>Zero-Cost FFI</h3>
+                <p>
+                    C 와 Python 을 직접 호출하는 cost-free 인터페이스.<br>
+                    `use c` 와 `use py`로 헤더와 모듈을 쉽게 활용.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>정적 타입 시스템</h3>
+                <p>
+                    lifetime 과 `?` 연산자로 안전한 에러 처리.<br>
+                    `Result<T, E>`와 `Option<T?>`를 활용한 null-unsafe 코드 방지.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🧵</div>
+                <h3>구조화된 동시성</h3>
+                <p>
+                    `defer`와 `task.scope`로 리소스 정리 보장.<br>
+                    MLIR 기반 데이터 병렬성으로 대규모 병렬 계산.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3>GPU 지원</h3>
+                <p>
+                    NVIDIA PTX, SPIR-V, Metal 등으로 GPU 커널 지원.<br>
+                    heterogeneous computing 환경에서 최적화된 성능.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Code Demo -->
+    <section id="demo" class="code-demo">
+        <div class="code-container">
+            <div class="code-header">
+                <span class="code-dot red"></span>
+                <span class="code-dot yellow"></span>
+                <span class="code-dot green"></span>
+                <span class="code-filename">demo.avo</span>
+            </div>
+            <pre><code><span class="keyword">use</span> std.fs
+<span class="keyword">use</span> std.par
+
+<span class="keyword">pub fn</span> scale_add(a: [f32], b: [f32], alpha: f32) <span class="keyword">-></span> [f32]
+    <span class="comment">// MLIR 로 GPU/CPU SIMD 최적화</span>
+<span class="keyword">{</span>
+    <span class="keyword">return</span> std.par.zip_map(a, b, <span class="function">\|x, y\|</span> alpha <span class="operator">*</span> x + y)
+<span class="keyword">}</span>
+
+<span class="keyword">let</span> a = [1.0, 2.0, 3.0, 4.0]
+<span class="keyword">let</span> b = [10.0, 20.0, 30.0, 40.0]
+<span class="keyword">let</span> result = scale_add(a, b, 0.5)
+<span class="comment">// 결과: [6.5, 12.5, 18.5, 24.5]</span></code></pre>
+        </div>
+        <p class="demo-link"><a href="demos.html">데모 및 예제 더 보기</a></p>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="architecture">
+        <h2 class="section-title">🏗️ 아키텍처</h2>
+        <div class="arch-grid">
+            <div class="arch-item">
+                <div class="arch-icon">📦</div>
+                <h4>Compiler Backend</h4>
+                <p>MLIR + LLVM (-O3) 최적화</p>
+            </div>
+            <div class="arch-item">
+                <div class="arch-icon">💾</div>
+                <h4>Memory Model</h4>
+                <p>MVS + Perceus RC (GC 없는)</p>
+            </div>
+            <div class="arch-item">
+                <div class="arch-icon">🎮</div>
+                <h4>Targets</h4>
+                <p>Native, WASI, GPU (PTX/SPIR-V)</p>
+            </div>
+            <div class="arch-item">
+                <div class="arch-icon">🔌</div>
+                <h4>FFI</h4>
+                <p>C, Python 직접 호출 지원</p>
+            </div>
+            <div class="arch-item">
+                <div class="arch-icon">📚</div>
+                <h4>Standard Lib</h4>
+                <p>fs, json, time, io, process 등</p>
+            </div>
+            <div class="arch-item">
+                <div class="arch-icon">🧪</div>
+                <h4>Testing</h4>
+                <p>inline `test` 블록 지원</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Golden Rules -->
+    <section id="rules" class="golden-rules">
+        <h2 class="section-title">📜 Golden Rules</h2>
+        <div class="rules-grid">
+            <div class="rule-item">
+                <span class="rule-number">1</span>
+                <div>
+                    <strong>괄호 사용, 세미콜론 없음</strong>
+                    <p>블록은 항상 `{}` 로 감싸야 함. 문장 끝에 `;` 는 필요 없습니다.
+                    </p>
+                </div>
+            </div>
+            <div class="rule-item">
+                <span class="rule-number">2</span>
+                <div>
+                    <strong>점 구분자만 사용</strong>
+                    <p>모듈/열거 변형/함수는 `.` 사용, `::` 는 문법 오류입니다.</p>
+                </div>
+            </div>
+            <div class="rule-item">
+                <span class="rule-number">3</span>
+                <div>
+                    <strong>단어형 논리 연산자</strong>
+                    <p>`and`, `or`, `not` 만 사용. `&&`, `||`, `!`는
+                        금지됩니다.</p>
+                </div>
+            </div>
+            <div class="rule-item">
+                <span class="rule-number">4</span>
+                <div>
+                    <strong>명시적 경계, 추론된 본문</strong>
+                    <p>함수 매개변수와 반환 타입을 명시해야 합니다. `let`은 타입을
+                        추론합니다.</p>
+                </div>
+            </div>
+            <div class="rule-item">
+                <span class="rule-number">5</span>
+                <div>
+                    <strong>암묵적 숫자 캐스팅 없음</strong>
+                    <p>`f64(n)`, `i64(u)`로 명시적 변환을 수행하세요.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>Avocet</h4>
+                <ul>
+                    <li><a href="#features">특징</a></li>
+                    <li><a href="#demo">예시</a></li>
+                    <li><a href="avocet-spec-compact.html#ko">전체 스펙</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>리소스</h4>
+                <ul>
+                    <li><a href="https://github.com/doosik71/avocet">GitHub</a></li>
+                    <li><a href="https://github.com/doosik71/avocet/tree/main/docs">개발 문서</a></li>
+                    <li><a href="demos.html">데모 및 예제</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>언어</h4>
+                <ul>
+                    <li>정적 타입</li>
+                    <li>네이티브 컴파일</li>
+                    <li>Zero GC</li>
+                    <li>GPU 가속</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>연락처</h4>
+                <ul>
+                    <li>Slack 채널</li>
+                    <li>Discord</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Avocet Language. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

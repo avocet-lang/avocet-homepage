@@ -1,0 +1,233 @@
+use std.http
+use std.fs
+use std.time
+
+const BASE_DIR: str = "./public"
+
+const SERVER_PORT: i32 = 8080
+
+const MIME_HTML: str = "text/html; charset=utf-8"
+
+const MIME_CSS: str = "text/css; charset=utf-8"
+
+const MIME_JS: str = "text/javascript; charset=utf-8"
+
+const MIME_JSON: str = "application/json"
+
+const MIME_SVG: str = "image/svg+xml"
+
+const MIME_TEXT: str = "text/plain; charset=utf-8"
+
+// === 오류 응답 ===
+fn get_not_found() -> str {
+    return "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>요청한 파일이 없습니다.</p></body></html>"
+}
+
+fn get_internal_error() -> str {
+    return "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>500 Internal Server Error</title></head><body><h1>500 Internal Server Error</h1></body></html>"
+}
+
+// === MIME 타입 결정 ===
+fn get_content_type(path: str) -> str {
+    if path.ends_with(".html") {
+        return MIME_HTML
+    }
+    if path.ends_with(".css") {
+        return MIME_CSS
+    }
+    if path.ends_with(".js") {
+        return MIME_JS
+    }
+    if path.ends_with(".json") {
+        return MIME_JSON
+    }
+    if path.ends_with(".svg") {
+        return MIME_SVG
+    }
+    return MIME_TEXT
+}
+
+// === URL에 대응하는 파일 경로 반환 ===
+fn get_file_path(target: str) -> str {
+    let parts = target.split("?")
+    let path = parts[0]
+    // 잘못된 요청 경로 차단
+    if not path.starts_with("/") {
+        return ""
+    }
+    // 비정상적인 경로 및 URL 인코딩 차단
+    if path.contains("\\") or path.contains("%") or path.contains("\0") {
+        return ""
+    }
+    // 상위 디렉토리 및 숨김 파일 접근 차단
+    for part in path.split("/") {
+        if part.starts_with(".") {
+            return ""
+        }
+    }
+    // 루트 페이지
+    if path == "/" {
+        return "{BASE_DIR}/index.html"
+    }
+    // 디렉토리의 기본 페이지
+    if path.ends_with("/") {
+        return "{BASE_DIR}{path}index.html"
+    }
+    // 일반 파일
+    return "{BASE_DIR}{path}"
+}
+
+// === 정적 파일 응답 ===
+fn serve_file(request: http.Request, path: str) -> Result<(), str> {
+    if path == "" {
+        print("404 Not Found")
+        return http.respond_with_content_type(request, 404, MIME_HTML, get_not_found())
+    }
+    if not fs.is_file(path) {
+        print("404 File not found: {path}")
+        return http.respond_with_content_type(request, 404, MIME_HTML, get_not_found())
+    }
+    let result = fs.read_text(path)
+    match result {
+        Ok(content) => {
+            let content_type = get_content_type(path)
+            print("200 OK: {path}")
+            print("Content-Type: {content_type}")
+            print("Content-Length: {content.len}")
+            return http.respond_with_content_type(request, 200, content_type, content)
+        }
+        Err(error) => {
+            print("500 File read error: {error}")
+            return http.respond_with_content_type(request, 500, MIME_HTML, get_internal_error())
+        }
+    }
+}
+
+// === HTTP 요청 처리 ===
+fn handle_request(request: http.Request) -> Result<(), str> {
+    let method = http.method(request)
+    let target = http.target(request)
+    print("Request: {method} {target}")
+    if method != "GET" {
+        return http.respond_with_content_type(request, 405, MIME_TEXT, "Method Not Allowed")
+    }
+    let path = get_file_path(target)
+    return serve_file(request, path)
+}
+
+// === HTTP 서버 실행 ===
+async fn run_server() -> Result<(), str> {
+    let listener = http.listen("127.0.0.1:{SERVER_PORT}")?
+    let address = http.address(listener)?
+    print("========================================")
+    print("Avocet Static Web Server")
+    print("========================================")
+    print("Base directory: {BASE_DIR}")
+    print("Server address: http://{address}")
+    print("========================================")
+    while true {
+        let accepted = await http.accept(listener)
+        match accepted {
+            Ok(request) => {
+                let result = handle_request(request)
+                match result {
+                    Ok(_) => {
+                        print("Response completed")
+                    }
+                    Err(error) => {
+                        print("Response error: {error}")
+                    }
+                }
+            }
+            Err(error) => {
+                print("Accept error: {error}")
+                time.sleep(time.ms(100))
+            }
+        }
+    }
+    return Ok(())
+}
+
+// === 메인 진입점 ===
+pub fn main() -> i32 {
+    let result = run_server()
+    match result {
+        Ok(_) => {
+            return 0
+        }
+        Err(error) => {
+            print("Server error: {error}")
+            return 1
+        }
+    }
+}
+
+// === URL 라우팅 테스트 ===
+test "index page routing" {
+    assert get_file_path("/") == "./public/index.html"
+    assert get_file_path("/index.html") == "./public/index.html"
+}
+
+test "demo and specification page routing" {
+    assert get_file_path("/demos.html") == "./public/demos.html"
+    assert get_file_path("/avocet-spec-compact.html") == "./public/avocet-spec-compact.html"
+}
+
+test "CSS file routing" {
+    assert get_file_path("/assets/css/home.css") == "./public/assets/css/home.css"
+}
+
+test "JavaScript file routing" {
+    assert get_file_path("/assets/js/spec-language.js") == "./public/assets/js/spec-language.js"
+}
+
+test "query string routing" {
+    assert get_file_path("/assets/css/home.css?v=1") == "./public/assets/css/home.css"
+}
+
+test "directory traversal protection" {
+    assert get_file_path("/../secret.txt") == ""
+    assert get_file_path("/static/../../secret.txt") == ""
+}
+
+// === MIME 타입 테스트 ===
+test "HTML content type" {
+    assert get_content_type("index.html") == MIME_HTML
+}
+
+test "CSS content type" {
+    assert get_content_type("static/main.css") == MIME_CSS
+}
+
+test "JavaScript content type" {
+    assert get_content_type("static/main.js") == MIME_JS
+}
+
+test "JSON content type" {
+    assert get_content_type("data.json") == MIME_JSON
+}
+
+test "SVG content type" {
+    assert get_content_type("logo.svg") == MIME_SVG
+}
+
+test "default content type" {
+    assert get_content_type("unknown.txt") == MIME_TEXT
+}
+
+test "unknown extension content type" {
+    assert get_content_type("unknown") == MIME_TEXT
+}
+
+// === 오류 응답 테스트 ===
+test "not found response" {
+    assert get_not_found().contains("404 Not Found")
+}
+
+test "internal error response" {
+    assert get_internal_error().contains("500 Internal Server Error")
+}
+
+test "brace syntax" {
+    assert "{1}" == "1"
+}
